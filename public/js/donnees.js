@@ -1,0 +1,122 @@
+/* EduProf — contenu pédagogique : matières, niveaux, chapitres, cours et examens intégrés, tarifs */
+'use strict';
+/* ---------- contenu pédagogique ---------- */
+const SUBJECTS=[
+ {id:'maths',name:'Mathématiques',g:'π',c:'#b8694f'},
+ {id:'francais',name:'Français',g:'Aa',c:'#4a6688'},
+ {id:'pc',name:'Sciences physiques',g:'PC',c:'#3f8079'},
+ {id:'svt',name:'SVT',g:'SVT',c:'#607d4f'},
+ {id:'anglais',name:'Anglais',g:'En',c:'#9e5a6e'},
+ {id:'hg',name:'Histoire-Géo',g:'HG',c:'#a07c3c'}];
+const SUB=Object.fromEntries(SUBJECTS.map(s=>[s.id,s]));
+const LEVELS=[['7b','7e année de base','Collège'],['8b','8e année de base','Collège'],['9b','9e année de base','Collège'],['1s','1re année secondaire','Lycée'],['2s','2e année secondaire','Lycée'],['3s','3e année secondaire','Lycée'],['4s','4e année · Bac','Lycée']].map(([id,name,cy])=>({id,name,cy}));
+const LV=Object.fromEntries(LEVELS.map(l=>[l.id,l]));
+const OLDCLS={'6e':'7b','5e':'8b','4e':'8b','3e':'9b','2nde':'1s','1ère':'3s','Tle':'4s'};
+const lvOf=u=>u&&(LV[u.lv]?u.lv:OLDCLS[u.cls])||'9b';
+const lvName=u=>LV[lvOf(u)].name;
+/* programme indicatif : 4 chapitres par matière et par niveau */
+const CH={
+ maths:{'7b':['Les nombres entiers et décimaux','Les fractions','Les angles et les droites','Périmètres et aires'],'8b':['Les nombres relatifs','Les puissances','Le calcul littéral','Le triangle et ses droites remarquables'],'9b':['Les nombres réels et les racines carrées','Les identités remarquables','Le théorème de Pythagore','Équations et inéquations du premier degré'],'1s':['Les ensembles de nombres','Les fonctions linéaires et affines','Les vecteurs','Les statistiques'],'2s':['Les fonctions et leurs variations','Le second degré','La trigonométrie','Les suites arithmétiques'],'3s':['Les limites et la continuité','La dérivation','Les suites numériques','Le produit scalaire'],'4s':['Les nombres complexes','Logarithme et exponentielle','Le calcul intégral','Les probabilités']},
+ francais:{'7b':['Le récit et le narrateur','La phrase simple','Le présent de l’indicatif','Écrire un portrait'],'8b':['Le conte et la fable','Les compléments du verbe','L’imparfait et le passé simple','La description'],'9b':['Les figures de style','Le discours direct et indirect','La phrase complexe','Rédiger un texte argumentatif'],'1s':['La nouvelle réaliste','Les connecteurs logiques','Le résumé de texte','La poésie et ses formes'],'2s':['Le théâtre classique','L’argumentation','Le subjonctif','La lettre ouverte'],'3s':['Le roman','Le texte poétique','La dissertation','L’essai'],'4s':['L’analyse de texte au Bac','La dissertation littéraire','Le commentaire de texte','La méthode de l’essai']},
+ pc:{'7b':['La matière et ses états','Les mélanges et la filtration','Le circuit électrique simple','La lumière'],'8b':['La masse et le volume','Le courant électrique','Les forces','Les solutions aqueuses'],'9b':['La tension et l’intensité du courant','La loi d’Ohm','Les atomes et les ions','Le poids et la masse'],'1s':['Les mouvements','Les atomes et la classification','Les circuits électriques','Les solutions et la concentration'],'2s':['Les forces et le principe d’inertie','L’énergie électrique','La mole','Les réactions chimiques'],'3s':['Le champ électrique','Le travail et l’énergie','Les acides et les bases','L’oxydoréduction'],'4s':['Le dipôle RC','Les oscillations électriques','La cinétique chimique','Les ondes mécaniques']},
+ svt:{'7b':['Les êtres vivants et leur milieu','La cellule','La nutrition des plantes','La classification des êtres vivants'],'8b':['La digestion','La respiration','La circulation sanguine','La reproduction des plantes'],'9b':['Le système nerveux','La reproduction humaine','L’immunité','Les chromosomes et l’hérédité'],'1s':['La cellule et ses organites','La nutrition des plantes vertes','Les écosystèmes','Le sol'],'2s':['La nutrition et la santé','La respiration cellulaire','La géologie de la Tunisie','Les microorganismes'],'3s':['La génétique de Mendel','La reproduction','Le système nerveux','La tectonique des plaques'],'4s':['La reproduction humaine et sa régulation','La génétique humaine','L’immunité','L’évolution']},
+ anglais:{'7b':['Greetings and introductions','The present simple','My family and my home','Numbers, days and months'],'8b':['The present continuous','Describing people','The past simple','Food and health'],'9b':['Present simple and present continuous','The past simple and irregular verbs','Comparatives and superlatives','Writing an email'],'1s':['The present perfect','Modal verbs','Talking about the future','Describing places'],'2s':['The passive voice','Conditionals','Reported speech','Writing an essay'],'3s':['Relative clauses','Linking words','Reading comprehension','Writing an argumentative paragraph'],'4s':['Reading strategies for the Bac','Grammar review for the Bac','Writing for the Bac','Technology and society']},
+ hg:{'7b':['La préhistoire','Carthage et les Phéniciens','Se repérer sur une carte','Les reliefs et les climats'],'8b':['Rome et l’Afrique du Nord','L’Islam et le Maghreb','La population du monde','Les grands espaces agricoles'],'9b':['Le mouvement national tunisien','La Seconde Guerre mondiale','La population de la Tunisie','Les activités économiques de la Tunisie'],'1s':['Les civilisations de la Méditerranée antique','Le Maghreb médiéval','L’eau dans le monde','Les villes du monde'],'2s':['Les grandes découvertes','La Tunisie à l’époque moderne','La mondialisation','Les ressources énergétiques'],'3s':['Les révolutions du XVIIIe siècle','La colonisation','Les puissances économiques','Le développement durable'],'4s':['La guerre froide','L’indépendance de la Tunisie et la construction de l’État','Les États-Unis, puissance mondiale','L’Union européenne et le Maghreb']}};
+const Q=(q,o,a,e)=>({q,o,a,e});
+/* contenu de départ intégré (9e année de base) ; l'admin et le Prof IA complètent le reste */
+const STARTER={c:{
+ '9b_maths_1':{title:'Les identités remarquables',intro:'Les identités remarquables permettent de développer et de factoriser rapidement certaines expressions.',
+  sections:[{h:'Les trois identités',t:'(a + b)² = a² + 2ab + b²\n(a − b)² = a² − 2ab + b²\n(a + b)(a − b) = a² − b²'},
+   {h:'Développer',t:'On lit les identités de gauche à droite.\nExemple : (x + 3)² = x² + 2 × x × 3 + 3² = x² + 6x + 9.\nExemple : (2x − 1)² = 4x² − 4x + 1.'},
+   {h:'Factoriser',t:'On lit les identités de droite à gauche.\nExemple : x² − 25 = (x − 5)(x + 5).\nExemple : x² + 10x + 25 = (x + 5)².'}],
+  keys:['(a + b)² = a² + 2ab + b²','(a − b)² = a² − 2ab + b²','a² − b² = (a − b)(a + b)'],
+  ex:[Q('Développez (x + 4)².',['x² + 16','x² + 8x + 16','x² + 4x + 16','2x + 8'],1,'(x + 4)² = x² + 2 × x × 4 + 4² = x² + 8x + 16.'),
+   Q('Que vaut (3 − x)(3 + x) ?',['9 + x²','9 − x²','6 − x²','x² − 9'],1,'C’est (a − b)(a + b) = a² − b² avec a = 3 et b = x.'),
+   Q('Factorisez x² − 49.',['(x − 7)²','(x − 7)(x + 7)','(x + 7)²','x(x − 49)'],1,'49 = 7², donc x² − 7² = (x − 7)(x + 7).'),
+   Q('Développez (2x − 3)².',['4x² − 9','4x² − 6x + 9','4x² − 12x + 9','2x² − 12x + 9'],2,'(2x)² − 2 × 2x × 3 + 3² = 4x² − 12x + 9.'),
+   Q('Calculez 101² avec (100 + 1)².',['10 101','10 201','10 001','10 200'],1,'100² + 2 × 100 × 1 + 1² = 10 000 + 200 + 1 = 10 201.')]},
+ '9b_maths_2':{title:'Le théorème de Pythagore',intro:'Dans un triangle rectangle, le théorème de Pythagore relie les longueurs des trois côtés.',
+  sections:[{h:'Le théorème',t:'Si un triangle ABC est rectangle en A, alors BC² = AB² + AC².\nLe côté BC, opposé à l’angle droit, s’appelle l’hypoténuse : c’est le plus long côté.'},
+   {h:'Calculer une longueur',t:'Exemple : AB = 6 cm et AC = 8 cm. BC² = 36 + 64 = 100, donc BC = √100 = 10 cm.\nPour trouver un côté de l’angle droit : AB² = BC² − AC².'},
+   {h:'La réciproque',t:'Si BC² = AB² + AC², alors le triangle est rectangle en A.\nExemple : 5² = 25 et 3² + 4² = 9 + 16 = 25, donc le triangle de côtés 3, 4 et 5 est rectangle.'}],
+  keys:['L’hypoténuse est le côté opposé à l’angle droit','Dans un triangle rectangle en A : BC² = AB² + AC²','La réciproque sert à prouver qu’un triangle est rectangle'],
+  ex:[Q('Les côtés de l’angle droit mesurent 5 cm et 12 cm. L’hypoténuse mesure :',['13 cm','17 cm','15 cm','11 cm'],0,'5² + 12² = 25 + 144 = 169 et √169 = 13.'),
+   Q('L’hypoténuse mesure 10 cm et un côté 6 cm. L’autre côté mesure :',['4 cm','8 cm','16 cm','7 cm'],1,'10² − 6² = 100 − 36 = 64 et √64 = 8.'),
+   Q('Un triangle de côtés 7, 24 et 25 est-il rectangle ?',['Oui','Non','On ne peut pas savoir','Seulement s’il est isocèle'],0,'7² + 24² = 49 + 576 = 625 = 25² : d’après la réciproque, il est rectangle.'),
+   Q('Le plus long côté d’un triangle rectangle s’appelle :',['La médiane','L’hypoténuse','La hauteur','La bissectrice'],1,'L’hypoténuse est opposée à l’angle droit.'),
+   Q('La diagonale d’un carré de côté 1 mesure :',['2','√2','1','1,5'],1,'1² + 1² = 2, donc la diagonale mesure √2.')]},
+ '9b_maths_3':{title:'Équations et inéquations du premier degré',intro:'Résoudre une équation, c’est trouver toutes les valeurs de l’inconnue qui rendent l’égalité vraie.',
+  sections:[{h:'Résoudre ax + b = 0',t:'On isole x : ax = −b, puis x = −b ÷ a (avec a ≠ 0).\nExemple : 3x − 12 = 0 donne 3x = 12, donc x = 4.'},
+   {h:'Les inéquations',t:'On procède de la même façon. Attention : quand on multiplie ou divise par un nombre négatif, on change le sens de l’inégalité.\nExemple : −2x < 6 donne x > −3.'},
+   {h:'Mettre un problème en équation',t:'On choisit l’inconnue, on écrit l’équation, on la résout, puis on vérifie.\nExemple : un nombre plus son double vaut 27, donc x + 2x = 27 et x = 9.'}],
+  keys:['On isole l’inconnue étape par étape','Diviser par un nombre négatif change le sens d’une inégalité','Toujours vérifier la solution'],
+  ex:[Q('Résolvez 5x + 10 = 0.',['x = 2','x = −2','x = 5','x = −5'],1,'5x = −10, donc x = −2.'),
+   Q('Résolvez 2x − 7 = 11.',['x = 2','x = 9','x = 4','x = 18'],1,'2x = 18, donc x = 9.'),
+   Q('Résolvez −3x ≥ 12.',['x ≥ −4','x ≤ −4','x ≥ 4','x ≤ 4'],1,'On divise par −3 : le sens change, donc x ≤ −4.'),
+   Q('Un nombre et son triple font 48. Ce nombre est :',['12','16','24','36'],0,'x + 3x = 48, donc 4x = 48 et x = 12.'),
+   Q('Résolvez 4(x − 1) = 2x + 6.',['x = 5','x = 1','x = 2','x = 10'],0,'4x − 4 = 2x + 6, donc 2x = 10 et x = 5.')]},
+ '9b_francais_0':{title:'Les figures de style',intro:'Les figures de style sont des procédés d’écriture qui rendent un texte plus expressif.',
+  sections:[{h:'Comparaison et métaphore',t:'La comparaison rapproche deux éléments avec un outil (comme, tel, pareil à) : « Il est rusé comme un renard ».\nLa métaphore fait ce rapprochement sans outil : « Cet homme est un renard ».'},
+   {h:'Personnification et hyperbole',t:'La personnification donne des traits humains à une chose ou à un animal : « Le vent hurlait ».\nL’hyperbole exagère pour frapper le lecteur : « Je meurs de faim ».'},
+   {h:'Antithèse et anaphore',t:'L’antithèse oppose deux idées dans une même phrase : « Il riait le jour et pleurait la nuit ».\nL’anaphore répète un mot au début de plusieurs phrases ou vers : « Mon pays, je te chante ; mon pays, je t’aime ».'}],
+  keys:['Comparaison = avec un outil ; métaphore = sans outil','Personnification = une chose agit comme un humain','Hyperbole = exagération ; antithèse = opposition ; anaphore = répétition'],
+  ex:[Q('« Ses yeux brillent comme des étoiles. »',['Métaphore','Comparaison','Hyperbole','Anaphore'],1,'L’outil « comme » indique une comparaison.'),
+   Q('« La ville s’éveille doucement. »',['Personnification','Antithèse','Comparaison','Hyperbole'],0,'La ville agit comme une personne qui se réveille.'),
+   Q('« Je te l’ai dit mille fois ! »',['Litote','Hyperbole','Métaphore','Anaphore'],1,'« Mille fois » est une exagération.'),
+   Q('« Cet élève est un lion. »',['Comparaison','Métaphore','Personnification','Antithèse'],1,'Le rapprochement se fait sans outil de comparaison.'),
+   Q('Dans « Elle court telle une gazelle », l’outil de comparaison est :',['court','telle','une','gazelle'],1,'« Tel, telle » est un outil de comparaison, comme « comme ».')]},
+ '9b_pc_1':{title:'La loi d’Ohm',intro:'La loi d’Ohm relie la tension aux bornes d’un conducteur ohmique et l’intensité du courant qui le traverse.',
+  sections:[{h:'L’énoncé',t:'U = R × I\nU est la tension en volts (V), I l’intensité en ampères (A) et R la résistance en ohms (Ω).'},
+   {h:'Calculer',t:'Exemple : R = 100 Ω et I = 0,05 A, donc U = 100 × 0,05 = 5 V.\nOn peut aussi écrire I = U ÷ R et R = U ÷ I.'},
+   {h:'La caractéristique',t:'Pour un conducteur ohmique, la courbe de U en fonction de I est une droite qui passe par l’origine : la tension est proportionnelle à l’intensité.'}],
+  keys:['U = R × I','Unités : volt (V), ampère (A), ohm (Ω)','La caractéristique est une droite passant par l’origine'],
+  ex:[Q('R = 200 Ω et I = 0,1 A. Que vaut U ?',['2 V','20 V','200 V','2 000 V'],1,'U = 200 × 0,1 = 20 V.'),
+   Q('U = 12 V et R = 60 Ω. Que vaut I ?',['0,2 A','5 A','72 A','0,5 A'],0,'I = U ÷ R = 12 ÷ 60 = 0,2 A.'),
+   Q('L’unité de la résistance est :',['Le volt','L’ampère','L’ohm','Le watt'],2,'La résistance se mesure en ohms (Ω).'),
+   Q('U = 9 V et I = 0,03 A. Que vaut R ?',['0,27 Ω','30 Ω','300 Ω','3 000 Ω'],2,'R = U ÷ I = 9 ÷ 0,03 = 300 Ω.'),
+   Q('La caractéristique d’un conducteur ohmique est :',['Une courbe en U','Une droite passant par l’origine','Une droite horizontale','Un cercle'],1,'U est proportionnelle à I : c’est une droite qui passe par l’origine.')]},
+ '9b_svt_3':{title:'Les chromosomes et l’hérédité',intro:'Les chromosomes, situés dans le noyau des cellules, portent l’information génétique.',
+  sections:[{h:'Chromosomes et caryotype',t:'Une cellule humaine contient 46 chromosomes, soit 23 paires.\nLe caryotype est l’image des chromosomes classés par paires et par taille.'},
+   {h:'Les chromosomes sexuels',t:'La 23e paire détermine le sexe : XX chez la femme, XY chez l’homme.\nLes gamètes (spermatozoïdes et ovules) ne contiennent que 23 chromosomes.'},
+   {h:'Gènes et ADN',t:'Un chromosome est formé d’ADN. Un gène est une portion d’ADN qui détermine un caractère héréditaire, par exemple le groupe sanguin.'}],
+  keys:['46 chromosomes, soit 23 paires','XX chez la femme, XY chez l’homme','Un gène est une portion d’ADN'],
+  ex:[Q('Combien de chromosomes contient une cellule humaine ?',['23','46','48','92'],1,'46 chromosomes, soit 23 paires.'),
+   Q('Les chromosomes sexuels d’un garçon sont :',['XX','XY','YY','X seul'],1,'Chez l’homme, la 23e paire est XY.'),
+   Q('Un ovule contient :',['46 chromosomes','23 chromosomes','23 paires','92 chromosomes'],1,'Les gamètes ne contiennent qu’un chromosome de chaque paire.'),
+   Q('Où se trouvent les chromosomes ?',['Dans le noyau','Dans la membrane','Dans le sang uniquement','Dans les os'],0,'Ils sont dans le noyau de la cellule.'),
+   Q('Une portion d’ADN qui détermine un caractère s’appelle :',['Un gène','Un organe','Un tissu','Une protéine'],0,'C’est la définition d’un gène.')]},
+ '9b_anglais_0':{title:'Present simple and present continuous',intro:'English uses two present tenses: the present simple for habits and facts, the present continuous for actions happening now.',
+  sections:[{h:'Present simple',t:'Habits, routines and general truths: I play football every Sunday.\nAdd -s with he, she, it: she plays.\nNegative: I don’t play, she doesn’t play.'},
+   {h:'Present continuous',t:'Actions happening now or for a short time: be + verb-ing.\nI am reading. They are working. She isn’t sleeping.'},
+   {h:'Key words',t:'Present simple: always, usually, often, every day.\nPresent continuous: now, right now, at the moment, look!'}],
+  keys:['Habitudes → present simple','Action en cours → be + verbe-ing','Attention au -s à la 3e personne du singulier'],
+  ex:[Q('She ___ to school every day.',['go','goes','is going','going'],1,'Habitude (every day) + 3e personne → goes.'),
+   Q('Look! The baby ___.',['sleeps','is sleeping','sleep','slept'],1,'« Look! » indique une action en cours.'),
+   Q('I ___ TV at the moment.',['watch','am watching','watches','watched'],1,'« At the moment » → present continuous.'),
+   Q('Water ___ at 100 °C.',['is boiling','boils','boil','boiling'],1,'Vérité générale → present simple.'),
+   Q('They ___ football on Sundays.',['plays','are play','play','playing'],2,'Habitude avec « they » → play.')]}},
+ x:{
+ '9b_maths':{title:'Examen blanc de mathématiques',dur:30,qs:[
+  Q('Développez (x − 5)².',['x² − 25','x² − 10x + 25','x² + 10x + 25','x² − 5x + 25'],1,'(a − b)² = a² − 2ab + b².'),
+  Q('Factorisez 9x² − 4.',['(3x − 2)²','(3x − 2)(3x + 2)','(9x − 2)(x + 2)','(3x − 4)(3x + 4)'],1,'9x² − 4 = (3x)² − 2².'),
+  Q('Côtés de l’angle droit : 9 cm et 12 cm. L’hypoténuse mesure :',['15 cm','21 cm','13 cm','17 cm'],0,'81 + 144 = 225 et √225 = 15.'),
+  Q('Un triangle de côtés 6, 8 et 11 est-il rectangle ?',['Oui','Non'],1,'36 + 64 = 100 et 11² = 121 : l’égalité n’est pas vérifiée.'),
+  Q('Résolvez 7x − 3 = 4x + 9.',['x = 2','x = 4','x = 6','x = 12'],1,'3x = 12, donc x = 4.'),
+  Q('Résolvez −5x > 20.',['x > −4','x < −4','x > 4','x < 4'],1,'On divise par −5 : le sens de l’inégalité change.'),
+  Q('Simplifiez √50.',['25√2','5√2','2√5','10√5'],1,'√50 = √(25 × 2) = 5√2.'),
+  Q('Calculez (√3)² + 1.',['4','√3 + 1','10','2'],0,'(√3)² = 3, donc 3 + 1 = 4.'),
+  Q('Le double d’un nombre diminué de 6 vaut 14. Ce nombre est :',['4','10','20','7'],1,'2x − 6 = 14, donc 2x = 20 et x = 10.'),
+  Q('Calculez 2³ × 2².',['2⁶ = 64','2⁵ = 32','4⁵','12'],1,'On additionne les exposants : 2³⁺² = 2⁵ = 32.')]},
+ '9b_svt':{title:'Examen blanc de SVT',dur:30,qs:[
+  Q('Combien de paires de chromosomes possède l’être humain ?',['22','23','46','24'],1,'46 chromosomes forment 23 paires.'),
+  Q('Le caryotype d’une fille s’écrit :',['44 + XY','44 + XX','46 + XX','22 + X'],1,'44 autosomes + 2 chromosomes sexuels XX.'),
+  Q('Quel organe produit les spermatozoïdes ?',['Les ovaires','Les testicules','L’utérus','La prostate'],1,'Les spermatozoïdes sont produits dans les testicules.'),
+  Q('La fécondation est :',['La division d’une cellule','L’union d’un spermatozoïde et d’un ovule','La naissance du bébé','La production d’ovules'],1,'Elle donne la cellule-œuf.'),
+  Q('Les mouvements volontaires sont commandés par :',['Le cerveau','L’estomac','Le cœur','Le foie'],0,'Le cortex moteur du cerveau commande les mouvements volontaires.'),
+  Q('Le message nerveux circule le long :',['Des vaisseaux sanguins','Des nerfs','Des os','Des muscles uniquement'],1,'Les nerfs transportent le message nerveux.'),
+  Q('Les anticorps sont produits par :',['Les globules rouges','Les lymphocytes B','Les plaquettes','Les neurones'],1,'Les lymphocytes B produisent les anticorps.'),
+  Q('La vaccination permet :',['De soigner une maladie déjà déclarée','De créer une mémoire immunitaire','De détruire tous les microbes','De remplacer les globules blancs'],1,'Le vaccin prépare l’organisme à réagir vite en cas d’infection.'),
+  Q('Un gène est :',['Une cellule','Une portion d’ADN','Un organe','Un chromosome entier'],1,'Un gène est une portion d’ADN qui détermine un caractère.'),
+  Q('Retirer vite la main d’une plaque chaude est :',['Un mouvement volontaire','Un réflexe','Une maladie','Une hormone'],1,'C’est une réaction rapide et involontaire : un réflexe.')]}}};
+const PLANS={gratuit:{name:'Découverte',price:0},eleve:{name:'Élève',price:40},famille:{name:'Famille',price:70}};
+const FREE_AI=5;
