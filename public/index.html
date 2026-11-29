@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr" data-palette="doux" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EduProf — Prof IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+<div id="ap-loader" aria-hidden="true"><div class="ap-mark"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/></svg><i>E</i></div><b>EDUPROF</b></div>
+<canvas id="bg3d" aria-hidden="true"></canvas>
+<div class="blob" style="width:420px;height:420px;background:var(--acc);top:-120px;right:-80px"></div>
+<div class="blob" style="width:380px;height:380px;background:var(--acc2);bottom:-140px;left:-120px"></div>
+
+<header class="nav">
+  <button class="logo" data-act="home" aria-label="EduProf, accueil"><i>E</i>EduProf</button>
+  <nav class="links" id="navLinks">
+    <button data-scroll="features">Fonctionnalités</button>
+    <button data-scroll="spaces">Espaces</button>
+    <button data-scroll="pricing">Tarifs</button>
+    <button data-scroll="faq">FAQ</button>
+  </nav>
+  <div class="sp"></div>
+  <div class="pal" role="group" aria-label="Thème de couleurs">
+    <button data-pal="doux" title="Doux (recommandé)" style="background:linear-gradient(135deg,#3b7a9e 50%,#4e6b5c 50%)"></button>
+    <button data-pal="savane" title="Savane" style="background:linear-gradient(135deg,#a85f42 50%,#5a5f7a 50%)"></button>
+    <button data-pal="ocean" title="Océan" style="background:linear-gradient(135deg,#377a77 50%,#3e5a73 50%)"></button>
+    <button data-pal="soleil" title="Soleil" style="background:linear-gradient(135deg,#c9a24a 50%,#5d5a50 50%)"></button>
+  </div>
+  <button class="icon-btn" data-act="mode" id="modeBtn" aria-label="Mode clair ou sombre"></button>
+  <div id="navUser"></div>
+</header>
+
+<main>
+<!-- ============ ACCUEIL ============ -->
+<section class="view" id="v-accueil">
+  <div class="band"><div class="wrap hero">
+    <div class="rise">
+      <span class="pill"><b></b>Soutien scolaire avec intelligence artificielle</span>
+      <h1>Un professeur particulier pour chaque élève, disponible jour et nuit.</h1>
+      <p class="lead">EduProf explique les cours, corrige les exercices et prépare aux examens jusqu’au Bac, en français simple. Les parents suivent les progrès de leurs enfants en temps réel.</p>
+      <div class="cta">
+        <button class="btn" data-go="inscription">Commencer gratuitement <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <button class="btn ghost" data-go="connexion">J'ai déjà un compte</button>
+      </div>
+      <div class="facts">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2Zm0 0a2 2 0 0 0 2 2h12"/></svg>7 niveaux, de la 7e année au Bac</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Pensé pour le téléphone</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Paiement par carte en dinars</span>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="chatprev" aria-label="Exemple de conversation">
+        <small>Exemple de conversation</small>
+        <div class="m u" style="margin-top:8px">Je ne comprends pas le théorème de Pythagore 😕</div>
+        <div class="m b">Pas de souci ! Dans un triangle rectangle, le carré du grand côté est égal à la somme des carrés des deux autres : <b>a² + b² = c²</b>. Essayons avec 3 et 4…</div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="band" id="features"><div class="wrap">
+    <div class="sec-h reveal"><h2>Tout ce qu'il faut pour réussir</h2><p>Une plateforme complète qui accompagne l'élève à la maison, comme un répétiteur, pour une fraction du prix.</p></div>
+    <div class="grid3" id="featGrid"></div>
+  </div></div>
+
+  <div class="band" id="spaces"><div class="wrap">
+    <div class="sec-h reveal"><h2>Trois espaces, un seul objectif</h2><p>Chaque utilisateur a son propre tableau de bord sécurisé par un mot de passe.</p></div>
+    <div class="grid3">
+      <div class="card tilt space reveal"><span class="tag">Élève</span><h3>Apprendre et s'entraîner</h3><p class="muted" style="margin:0">Il choisit son niveau à l'inscription et suit le programme de sa classe.</p><ul><li>Cours par chapitre</li><li>Exercices corrigés</li><li>Examens notés sur 20</li></ul></div>
+      <div class="card tilt space reveal" style="transition-delay:.1s"><span class="tag">Parent</span><h3>Suivre et encourager</h3><p class="muted" style="margin:0">Le parent relie ses enfants avec leur code élève et voit leurs résultats.</p><ul><li>Résultats par matière</li><li>Rapport rédigé par l'IA</li><li>Paiement par carte ou e-Dinar</li></ul></div>
+      <div class="card tilt space reveal" style="transition-delay:.2s"><span class="tag">Admin</span><h3>Gérer la plateforme</h3><p class="muted" style="margin:0">L'administrateur gère les comptes, valide les paiements et ajoute le contenu.</p><ul><li>Statistiques et revenus</li><li>Validation des paiements</li><li>Ajout de cours, exercices et examens</li></ul></div>
+    </div>
+  </div></div>
+
+  <div class="band" id="pricing"><div class="wrap">
+    <div class="sec-h reveal"><h2>Des prix accessibles à toutes les familles</h2><p>En dinars tunisiens, sans engagement. Payez par carte bancaire (Visa, Mastercard, cartes nationales), carte e-Dinar, Flouci ou D17.</p></div>
+    <div class="grid3" id="priceGrid"></div>
+  </div></div>
+
+  <div class="band" id="faq"><div class="wrap">
+    <div class="sec-h reveal"><h2>Questions fréquentes</h2></div>
+    <div class="faq reveal">
+      <details><summary>Le Prof IA remplace-t-il le professeur de l'école ?</summary><p>Non. Il complète les cours : il réexplique, donne des exemples et corrige les exercices à la maison, à toute heure.</p></details>
+      <details><summary>Pour quelles classes ?</summary><p>De la 7e année de base à la 4e année secondaire (Bac). L'élève choisit son niveau à l'inscription et peut le changer ensuite.</p></details>
+      <details><summary>Comment sont organisés les cours ?</summary><p>Pour chaque matière : des chapitres à lire, puis des exercices corrigés, puis un examen blanc chronométré noté sur 20, avec la correction.</p></details>
+      <details><summary>Comment le parent suit-il son enfant ?</summary><p>Chaque élève reçoit un code (par exemple EDU-4821). Le parent le saisit dans son espace et voit aussitôt les résultats de l'enfant.</p></details>
+      <details><summary>Comment payer l'abonnement ?</summary><p>Depuis l'espace parent, dans l'espace paiement : par carte bancaire ou carte e-Dinar, l'abonnement s'active tout de suite. Avec Flouci ou D17, vous saisissez la référence du paiement et l'administrateur active l'abonnement après vérification.</p></details>
+      <details><summary>Mes données de carte sont-elles enregistrées ?</summary><p>Non. EduProf ne garde que le type de carte et ses 4 derniers chiffres pour vos reçus. Le numéro complet et le code de sécurité ne sont jamais enregistrés.</p></details>
+    </div>
+  </div></div>
+
+  <div class="band"><div class="wrap cta-band reveal">
+    <div><h2 style="margin-bottom:6px">Prêt à progresser ?</h2><p>Créez un compte gratuit en moins d'une minute.</p></div>
+    <button class="btn" data-go="inscription" style="background:#fff;color:#1b1a26">Créer mon compte</button>
+  </div></div>
+  <footer><span>© 2026 EduProf — projet de démonstration</span><span>Fait pour les élèves francophones · Prix en dinars tunisiens</span></footer>
+</section>
+
+<!-- ============ CONNEXION ============ -->
+<section class="view" id="v-connexion"><div class="auth">
+  <div class="card">
+    <h2>Bon retour</h2>
+    <p class="muted" style="margin:0">Connectez-vous à votre espace.</p>
+    <div class="roles" role="group" aria-label="Type de compte" id="loginRoles">
+      <button data-lrole="eleve" aria-pressed="true">Élève</button>
+      <button data-lrole="parent" aria-pressed="false">Parent</button>
+      <button data-lrole="admin" aria-pressed="false">Admin</button>
+    </div>
+    <form data-form="login" novalidate>
+      <label class="f">Adresse e-mail<input class="inp" id="lEmail" type="email" autocomplete="username" required></label>
+      <label class="f">Mot de passe<span class="pw"><input class="inp" id="lPass" type="password" autocomplete="current-password" required><button type="button" data-act="eye">Afficher</button></span></label>
+      <div class="err" id="lErr" role="alert"></div>
+      <button class="btn" style="width:100%" id="lBtn">Se connecter</button>
+    </form>
+    <p class="small muted" style="margin:14px 0 0;text-align:center">Pas encore de compte ? <a href="#inscription">Créer un compte</a></p>
+    <div class="demo" id="demoBox"></div>
+    <p class="small muted" id="dbState" style="margin:10px 0 0"></p>
+  </div>
+</div></section>
+
+<!-- ============ INSCRIPTION ============ -->
+<section class="view" id="v-inscription"><div class="auth">
+  <div class="card">
+    <h2>Créer un compte</h2>
+    <p class="muted">C'est gratuit. Choisissez votre profil :</p>
+    <div class="choice" id="regRoles"></div>
+    <form data-form="register" novalidate>
+      <label class="f">Nom complet<input class="inp" id="rName" autocomplete="name" required></label>
+      <label class="f">Adresse e-mail<input class="inp" id="rEmail" type="email" autocomplete="email" required></label>
+      <div class="f" id="rClassWrap"><span>Votre niveau</span><div id="rLevels"></div></div>
+      <div class="row2">
+        <label class="f">Mot de passe<input class="inp" id="rPass" type="password" autocomplete="new-password" required></label>
+        <label class="f">Confirmer<input class="inp" id="rPass2" type="password" autocomplete="new-password" required></label>
+      </div>
+      <div class="err" id="rErr" role="alert"></div>
+      <button class="btn" style="width:100%" id="rBtn">Créer mon compte</button>
+    </form>
+    <p class="small muted" style="margin:14px 0 0;text-align:center">Déjà inscrit ? <a href="#connexion">Se connecter</a></p>
+  </div>
+</div></section>
+
+<section class="view band" id="v-eleve"></section>
+<section class="view band" id="v-parent"></section>
+<section class="view band" id="v-admin"></section>
+<section class="view band" id="v-paiement"></section>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="card" id="modalBody"></div></div>
+<div id="toast" role="status"></div>
+
+<!-- Bibliothèque 3D : CDN, avec une copie locale si Internet n'est pas disponible -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>window.THREE||document.write('<script src="lib/three.min.js"><\/script>')</script>
+<script src="js/utils.js"></script>
+<script src="js/donnees.js"></script>
+<script src="js/ia.js"></script>
+<script src="js/db-api.js"></script>
+<script src="js/scene3d.js"></script>
+<script src="js/app.js"></script>
+<script src="js/animations.js"></script>
+</body>
+</html>
