@@ -1,0 +1,107 @@
+# CI/CD EduProf (GitHub Actions)
+# 1. tests : à chaque push et pull request, avec une vraie base PostgreSQL
+# 2. docker : construit les images, lance les conteneurs et vérifie qu'ils répondent
+# 3. publier : sur main, envoie les images sur Docker Hub
+#    (secrets DOCKERHUB_USERNAME et DOCKERHUB_TOKEN dans Settings → Secrets and variables → Actions)
+name: CI/CD EduProf
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+jobs:
+  tests:
+    name: Tests automatiques
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: eduprof
+          POSTGRES_USER: eduprof
+          POSTGRES_PASSWORD: eduprof
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U eduprof"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgres://eduprof:eduprof@localhost:5432/eduprof
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+      - name: Installer Node.js 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: npm
+      - name: Installer les dépendances
+        run: npm ci
+      - name: Lancer les tests
+        run: npm test
+
+  docker:
+    name: Construction et test des conteneurs
+    needs: tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+      - name: Vérifier docker-compose.yml
+        run: docker compose config -q
+      - name: Construire les images
+        run: docker compose build
+      - name: Démarrer les conteneurs et vérifier qu'ils répondent
+        run: |
+          docker compose up -d db backend frontend
+          for i in $(seq 1 40); do
+            if curl -fs http://localhost:8080/api/sante; then break; fi
+            sleep 3
+          done
+          echo
+          curl -fs http://localhost:8080/ | grep -q "EduProf"
+          curl -fs http://localhost:8080/api/sante | grep -q '"base":"ok"'
+          docker compose ps
+      - name: Journaux en cas d'échec
+        if: failure()
+        run: docker compose logs
+      - name: Arrêter les conteneurs
+        if: always()
+        run: docker compose down -v
+
+  publier:
+    name: Publication sur Docker Hub
+    needs: docker
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      DOCKERHUB_USER: ${{ secrets.DOCKERHUB_USERNAME }}
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+      - name: Secrets présents ?
+        id: secrets
+        run: echo "ok=${{ secrets.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' }}" >> "$GITHUB_OUTPUT"
+      - name: Connexion à Docker Hub
+        if: steps.secrets.outputs.ok == 'true'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - name: Construire et envoyer les images (latest + numéro du commit)
+        if: steps.secrets.outputs.ok == 'true'
+        run: |
+          TAG=latest docker compose build backend frontend
+          for s in backend frontend; do
+            docker tag "$DOCKERHUB_USER/eduprof-$s:latest" "$DOCKERHUB_USER/eduprof-$s:${GITHUB_SHA::7}"
+            docker push "$DOCKERHUB_USER/eduprof-$s:latest"
+            docker push "$DOCKERHUB_USER/eduprof-$s:${GITHUB_SHA::7}"
+          done
+      - name: Rappel
+        if: steps.secrets.outputs.ok != 'true'
+        run: |
+          echo "Publication ignorée : ajoutez les secrets DOCKERHUB_USERNAME et DOCKERHUB_TOKEN au dépôt."
