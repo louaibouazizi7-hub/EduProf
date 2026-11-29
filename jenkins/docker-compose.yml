@@ -16,6 +16,9 @@ services:
     ports:
       - "8090:8080"                   # interface web de Jenkins
       - "50000:50000"
+    environment:
+      TZ: Africa/Tunis
+      JAVA_OPTS: -Duser.timezone=Africa/Tunis
     volumes:
       # Même chemin dans le conteneur et sur l'ordinateur : Docker Compose
       # lancé par Jenkins retrouve ainsi les fichiers du projet (db/init.sql…)
