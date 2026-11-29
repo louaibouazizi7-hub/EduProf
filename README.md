@@ -152,3 +152,4 @@ Le Prof IA est prêt à l'emploi (Ollama ou API Claude). Le reste de cette versi
 
 ---
 © 2026 EduProf — projet de démonstration.
+
