@@ -1,0 +1,22 @@
+{
+  "name": "eduprof",
+  "version": "1.0.0",
+  "description": "EduProf : plateforme de soutien scolaire avec Prof IA (cours, exercices, examens, espaces élève, parent et admin)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "dotenv": "^18.0.10",
+    "express": "^4.22.3",
+    "pg": "^8.23.1",
+    "prom-client": "^15.1.3"
+  }
+}
