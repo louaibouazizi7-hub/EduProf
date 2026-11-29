@@ -1,0 +1,196 @@
+{
+  "edu_users": [
+    {
+      "created": 1794782089833,
+      "email": "admin@eduprof.app",
+      "hash": "8b0049b2bacd1441bf2346e1034cd67532268be0543544faa38572a501b00dfb",
+      "id": "a1",
+      "name": "Admin EduProf",
+      "plan": "gratuit",
+      "role": "admin",
+      "salt": "a1s"
+    },
+    {
+      "code": "EDU-4821",
+      "created": 1794782089833,
+      "done": {
+        "9b_francais_0": {
+          "b": 0.6,
+          "r": 1
+        },
+        "9b_maths_1": {
+          "b": 1,
+          "r": 1
+        },
+        "9b_maths_2": {
+          "b": 0.8,
+          "r": 1
+        },
+        "9b_svt_3": {
+          "r": 1
+        }
+      },
+      "email": "awa@eduprof.app",
+      "exams": [
+        {
+          "good": 7,
+          "id": "9b_maths",
+          "lv": "9b",
+          "n": 10,
+          "note": 14,
+          "s": "maths",
+          "t": 1795473289833
+        }
+      ],
+      "hash": "0fce31627ac5e268f2cd67ea0df64cb33ca69f196da5698d49ea7e759fa64563",
+      "history": [
+        {
+          "n": 5,
+          "s": "maths",
+          "sc": 3,
+          "t": 1795127689833
+        },
+        {
+          "n": 5,
+          "s": "francais",
+          "sc": 4,
+          "t": 1795214089833
+        },
+        {
+          "n": 5,
+          "s": "svt",
+          "sc": 5,
+          "t": 1795214089833
+        },
+        {
+          "n": 5,
+          "s": "maths",
+          "sc": 4,
+          "t": 1795300489833
+        },
+        {
+          "n": 5,
+          "s": "anglais",
+          "sc": 3,
+          "t": 1795386889833
+        },
+        {
+          "n": 5,
+          "s": "pc",
+          "sc": 2,
+          "t": 1795473289833
+        },
+        {
+          "n": 5,
+          "s": "hg",
+          "sc": 4,
+          "t": 1795559689833
+        },
+        {
+          "n": 5,
+          "s": "maths",
+          "sc": 5,
+          "t": 1795646089833
+        }
+      ],
+      "id": "e1",
+      "lastDay": "2026-11-25",
+      "lv": "9b",
+      "name": "Awa Diallo",
+      "plan": "famille",
+      "role": "eleve",
+      "salt": "e1s",
+      "streak": 3,
+      "xp": 330
+    },
+    {
+      "code": "EDU-7395",
+      "created": 1794782089833,
+      "done": {},
+      "email": "moussa@eduprof.app",
+      "exams": [],
+      "hash": "8d4a9fd50491aedb471a59e3e369c6482e0a15b0c6b3296a0e2e6c98fce70262",
+      "history": [
+        {
+          "n": 5,
+          "s": "pc",
+          "sc": 3,
+          "t": 1795559689833
+        },
+        {
+          "n": 5,
+          "s": "maths",
+          "sc": 2,
+          "t": 1795646089833
+        }
+      ],
+      "id": "e2",
+      "lastDay": "2026-11-24",
+      "lv": "4s",
+      "name": "Moussa Traoré",
+      "plan": "gratuit",
+      "role": "eleve",
+      "salt": "e2s",
+      "streak": 1,
+      "xp": 90
+    },
+    {
+      "children": [
+        "e1"
+      ],
+      "created": 1794782089833,
+      "email": "parent@eduprof.app",
+      "hash": "889c81eec4563d865de79157337013d41240af24686b321ad30ede82d814b56d",
+      "id": "p1",
+      "name": "Fatou Diallo",
+      "payments": [
+        {
+          "amount": 70,
+          "brand": "Visa",
+          "id": "pay1",
+          "label": "Carte bancaire",
+          "last4": "4242",
+          "method": "card",
+          "period": "mois",
+          "plan": "famille",
+          "ref": "EDU-58213",
+          "status": "ok",
+          "t": 1794868489833,
+          "test": true
+        }
+      ],
+      "plan": "famille",
+      "role": "parent",
+      "salt": "p1s"
+    },
+    {
+      "children": [
+        "e2"
+      ],
+      "created": 1794782089833,
+      "email": "ibrahim@eduprof.app",
+      "hash": "36d32cc56881035650b06cbf5c8f556952399e57686bab25da6b54d5e4c054f2",
+      "id": "p2",
+      "name": "Ibrahim Traoré",
+      "payments": [
+        {
+          "amount": 40,
+          "id": "pay2",
+          "label": "D17",
+          "method": "d17",
+          "period": "mois",
+          "phone": "98 123 456",
+          "plan": "eleve",
+          "ref": "D17-90417",
+          "status": "pending",
+          "t": 1795642489833
+        }
+      ],
+      "plan": "gratuit",
+      "role": "parent",
+      "salt": "p2s"
+    }
+  ],
+  "edu_courses": [],
+  "edu_exams": []
+}

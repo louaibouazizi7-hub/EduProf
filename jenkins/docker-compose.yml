@@ -1,0 +1,23 @@
+# =====================================================================
+#  Jenkins pour EduProf
+#  Lancer :  DOCKER_GID=$(stat -c %g /var/run/docker.sock) docker compose -f jenkins/docker-compose.yml up -d --build
+#  Adresse : http://localhost:8090
+# =====================================================================
+name: eduprof-jenkins
+
+services:
+  jenkins:
+    build: .
+    image: eduprof-jenkins:latest
+    container_name: eduprof-jenkins
+    restart: unless-stopped
+    group_add:
+      - "${DOCKER_GID:-999}"          # droit d'utiliser Docker de l'ordinateur
+    ports:
+      - "8090:8080"                   # interface web de Jenkins
+      - "50000:50000"
+    volumes:
+      # Même chemin dans le conteneur et sur l'ordinateur : Docker Compose
+      # lancé par Jenkins retrouve ainsi les fichiers du projet (db/init.sql…)
+      - /var/jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock

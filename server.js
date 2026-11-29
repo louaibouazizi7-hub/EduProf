@@ -59,6 +59,7 @@ const dureeHttp = new prom.Histogram({ name: 'eduprof_http_duree_secondes', help
   labelNames: ['methode', 'route'], buckets: [0.005, 0.02, 0.05, 0.1, 0.3, 1, 3, 10, 30], registers: [registre] });
 const questionsIA = new prom.Counter({ name: 'eduprof_ia_questions_total', help: 'Demandes envoyées au Prof IA',
   labelNames: ['resultat'], registers: [registre] });
+questionsIA.inc({ resultat: 'ok' }, 0); questionsIA.inc({ resultat: 'erreur' }, 0);   // les compteurs partent de 0
 const baseDisponible = new prom.Gauge({ name: 'eduprof_base_disponible', help: '1 si PostgreSQL répond, 0 sinon',
   registers: [registre], async collect() { this.set((await base.verifier()).ok ? 1 : 0); } });
 const utilisateurs = new prom.Gauge({ name: 'eduprof_utilisateurs', help: 'Comptes enregistrés, par rôle',
