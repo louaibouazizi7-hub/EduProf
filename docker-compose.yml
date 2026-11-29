@@ -1,0 +1,134 @@
+# =====================================================================
+#  EduProf — Docker Compose
+#  Lancer :            docker compose up -d --build
+#  Site :              http://localhost:8080
+#  Base (Adminer) :    http://localhost:8081   (serveur db, utilisateur eduprof, mot de passe eduprof)
+#  Monitoring (bonus): docker compose --profile monitoring up -d
+#                      Prometheus http://localhost:9090 · Grafana http://localhost:3001 (admin / admin)
+#  Arrêter :           docker compose down        (ajoutez -v pour effacer aussi la base)
+# =====================================================================
+name: eduprof
+
+services:
+
+  # ---------- Base de données : PostgreSQL ----------
+  db:
+    image: postgres:16-alpine
+    container_name: eduprof-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-eduprof}
+      POSTGRES_USER: ${POSTGRES_USER:-eduprof}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-eduprof}
+    volumes:
+      - pgdata:/var/lib/postgresql/data                       # les données survivent à l'arrêt des conteneurs
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks: [reseau-backend]
+
+  # ---------- Backend : Node.js + Express ----------
+  backend:
+    build: .
+    image: ${DOCKERHUB_USER:-eduprof}/eduprof-backend:${TAG:-latest}
+    container_name: eduprof-backend
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://${POSTGRES_USER:-eduprof}:${POSTGRES_PASSWORD:-eduprof}@db:5432/${POSTGRES_DB:-eduprof}
+      IA_FOURNISSEUR: ${IA_FOURNISSEUR:-ollama}
+      OLLAMA_MODELE: ${OLLAMA_MODELE:-gemma3:1b}
+      # Ollama installé sur l'ordinateur (Windows ou Linux), vu depuis le conteneur :
+      OLLAMA_URL: ${DOCKER_OLLAMA_URL:-http://host.docker.internal:11434}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      db:
+        condition: service_healthy
+    expose: ["3000"]
+    networks: [reseau-backend, reseau-frontend]
+
+  # ---------- Frontend : nginx ----------
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    image: ${DOCKERHUB_USER:-eduprof}/eduprof-frontend:${TAG:-latest}
+    container_name: eduprof-frontend
+    restart: unless-stopped
+    ports:
+      - "${PORT_SITE:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [reseau-frontend]
+
+  # ---------- Adminer : voir la base dans le navigateur ----------
+  adminer:
+    image: adminer:latest
+    container_name: eduprof-adminer
+    restart: unless-stopped
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    ports:
+      - "8081:8080"
+    depends_on: [db]
+    networks: [reseau-backend]
+
+  # ---------- Bonus monitoring : Prometheus ----------
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: eduprof-prometheus
+    profiles: [monitoring]
+    restart: unless-stopped
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alertes.yml:/etc/prometheus/alertes.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on: [backend]
+    networks: [reseau-backend]
+
+  # ---------- Bonus monitoring : Grafana ----------
+  grafana:
+    image: grafana/grafana:latest
+    container_name: eduprof-grafana
+    profiles: [monitoring]
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_USERS_DEFAULT_LANGUAGE: fr-FR
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3001:3000"
+    depends_on: [prometheus]
+    networks: [reseau-backend]
+
+  # ---------- Option : l'IA Ollama dans un conteneur ----------
+  # docker compose --profile ia up -d   puis   docker compose exec ollama ollama pull gemma3:1b
+  # et mettez DOCKER_OLLAMA_URL=http://ollama:11434 dans le fichier .env
+  ollama:
+    image: ollama/ollama:latest
+    container_name: eduprof-ollama
+    profiles: [ia]
+    restart: unless-stopped
+    volumes:
+      - ollama-data:/root/.ollama
+    networks: [reseau-backend]
+
+volumes:
+  pgdata:
+  grafana-data:
+  ollama-data:
+
+networks:
+  reseau-frontend:
+  reseau-backend:

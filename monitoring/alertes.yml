@@ -1,0 +1,24 @@
+# Alertes visibles dans Prometheus (menu Alerts)
+groups:
+  - name: eduprof
+    rules:
+      - alert: BackendArrete
+        expr: up{job="eduprof-backend"} == 0
+        for: 30s
+        labels: { gravite: critique }
+        annotations:
+          summary: "Le backend EduProf ne répond plus"
+
+      - alert: BaseDeDonneesInjoignable
+        expr: eduprof_base_disponible == 0
+        for: 30s
+        labels: { gravite: critique }
+        annotations:
+          summary: "PostgreSQL ne répond plus au backend"
+
+      - alert: TropDErreursServeur
+        expr: sum(rate(eduprof_http_requetes_total{code=~"5.."}[5m])) > 0.1
+        for: 2m
+        labels: { gravite: attention }
+        annotations:
+          summary: "Plus de 0,1 erreur serveur (5xx) par seconde"
