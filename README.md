@@ -153,3 +153,7 @@ Le Prof IA est prêt à l'emploi (Ollama ou API Claude). Le reste de cette versi
 ---
 © 2026 EduProf — projet de démonstration.
 
+
+## Présentation
+
+La présentation de la soutenance DevOps : [docs/Presentation_EduProf.pdf](docs/Presentation_EduProf.pdf)
